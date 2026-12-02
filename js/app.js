@@ -148,6 +148,38 @@
         techStack: ['HTML5', 'CSS3', 'JavaScript', 'Node.js', 'MySQL', 'REST APIs'],
         url: 'https://www.instagram.com/vipul_rajpurohit.5?dlrf=ODB5azM4cnczZG1h'
       }
+    ],
+    certifications: [
+      {
+        id: 'cert_aws',
+        org: 'Amazon Web Services (AWS)',
+        issuer: 'AWS Academy',
+        icon: 'aws',
+        title: 'AWS Academy Cloud Foundations',
+        status: 'Verified',
+        description: 'Validated knowledge of AWS cloud architecture, Identity and Access Management (IAM), shared security responsibility models, VPC networking, and cloud compliance standards.',
+        url: ''
+      },
+      {
+        id: 'cert_ms',
+        org: 'Microsoft',
+        issuer: 'Microsoft',
+        icon: 'microsoft',
+        title: 'Microsoft Essentials of Python',
+        status: 'Verified',
+        description: 'Demonstrated mastery in Python data structures, algorithms, conditional execution flows, modular libraries, and file operations for software and scripting development.',
+        url: ''
+      },
+      {
+        id: 'cert_lt',
+        org: 'LearnTube Academy',
+        issuer: 'LearnTube',
+        icon: 'shield',
+        title: 'Cyber Security Certification',
+        status: 'Verified',
+        description: 'Comprehensive training in cybersecurity foundations, reconnaissance techniques, defending against social engineering vectors, port auditing, and infrastructure hardening.',
+        url: ''
+      }
     ]
   };
 
@@ -267,6 +299,26 @@
         default:
           return 'fa-solid fa-link';
       }
+    },
+
+    getCertIcon(iconKey) {
+      switch ((iconKey || '').toLowerCase()) {
+        case 'aws':
+          return 'fa-brands fa-aws';
+        case 'microsoft':
+          return 'fa-brands fa-microsoft';
+        case 'google':
+          return 'fa-brands fa-google';
+        case 'linux':
+          return 'fa-brands fa-linux';
+        case 'code':
+          return 'fa-solid fa-code';
+        case 'award':
+          return 'fa-solid fa-award';
+        case 'shield':
+        default:
+          return 'fa-solid fa-shield-halved';
+      }
     }
   };
 
@@ -302,7 +354,8 @@
                 ...(parsed.contact || {}),
                 socials: Array.isArray(parsed.contact?.socials) ? parsed.contact.socials : DEFAULT_SITE_DATA.contact.socials
               },
-              projects: Array.isArray(parsed.projects) && parsed.projects.length > 0 ? parsed.projects : DEFAULT_SITE_DATA.projects
+              projects: Array.isArray(parsed.projects) && parsed.projects.length > 0 ? parsed.projects : DEFAULT_SITE_DATA.projects,
+              certifications: Array.isArray(parsed.certifications) ? parsed.certifications : DEFAULT_SITE_DATA.certifications
             };
             return;
           }
@@ -410,6 +463,30 @@
     deleteProject(id) {
       this.siteData.projects = this.siteData.projects.filter(p => p.id !== id);
       this.persistSiteData();
+    },
+
+    // Certifications Helpers
+    addCertification(cert) {
+      if (!Array.isArray(this.siteData.certifications)) {
+        this.siteData.certifications = [];
+      }
+      this.siteData.certifications.push(cert);
+      this.persistSiteData();
+    },
+
+    updateCertification(id, updatedData) {
+      if (!Array.isArray(this.siteData.certifications)) return;
+      const index = this.siteData.certifications.findIndex(c => c.id === id);
+      if (index !== -1) {
+        this.siteData.certifications[index] = { ...this.siteData.certifications[index], ...updatedData };
+        this.persistSiteData();
+      }
+    },
+
+    deleteCertification(id) {
+      if (!Array.isArray(this.siteData.certifications)) return;
+      this.siteData.certifications = this.siteData.certifications.filter(c => c.id !== id);
+      this.persistSiteData();
     }
   };
 
@@ -429,6 +506,7 @@
       floatingAdminBar: document.getElementById('floating-admin-bar'),
       dockBtnAbout: document.getElementById('dock-btn-about'),
       dockBtnSkills: document.getElementById('dock-btn-skills'),
+      dockBtnCerts: document.getElementById('dock-btn-certs'),
       dockBtnContact: document.getElementById('dock-btn-contact'),
       dockBtnAddProject: document.getElementById('dock-btn-add-project'),
       dockBtnResetAll: document.getElementById('dock-btn-reset-all'),
@@ -437,6 +515,7 @@
       // Section Inline Admin Buttons
       btnSectionEditAbout: document.getElementById('btn-section-edit-about'),
       btnSectionEditSkills: document.getElementById('btn-section-edit-skills'),
+      btnSectionEditCerts: document.getElementById('btn-section-edit-certs'),
       btnSectionEditContact: document.getElementById('btn-section-edit-contact'),
 
       // Admin Login PIN Modal
@@ -462,7 +541,7 @@
       cmsAboutEduTitle: document.getElementById('cms-about-edu-title'),
       cmsAboutEduDesc: document.getElementById('cms-about-edu-desc'),
 
-      // About Section DOM targets
+      // About Photo DOM targets
       aboutProfilePhoto: document.getElementById('about-profile-photo'),
       contactProfilePhoto: document.getElementById('contact-profile-photo'),
       aboutDisplayName: document.getElementById('about-display-name'),
@@ -513,6 +592,25 @@
       flowLinkEmail: document.getElementById('flow-link-email'),
       footerContactList: document.getElementById('footer-contact-list'),
 
+      // Certifications Container & Modal
+      certificationsContainer: document.getElementById('certifications-container'),
+      certsModal: document.getElementById('certs-modal'),
+      certsModalClose: document.getElementById('certs-modal-close'),
+      certsModalDone: document.getElementById('certs-modal-done'),
+      certsItemsList: document.getElementById('certs-items-list'),
+      certForm: document.getElementById('cert-form'),
+      certEditId: document.getElementById('cert-edit-id'),
+      certFormHeading: document.getElementById('cert-form-heading'),
+      certTitle: document.getElementById('cert-title'),
+      certOrg: document.getElementById('cert-org'),
+      certIssuer: document.getElementById('cert-issuer'),
+      certIcon: document.getElementById('cert-icon'),
+      certStatus: document.getElementById('cert-status'),
+      certDesc: document.getElementById('cert-desc'),
+      certUrl: document.getElementById('cert-url'),
+      certSubmitBtn: document.getElementById('cert-submit-btn'),
+      certResetFormBtn: document.getElementById('cert-reset-form-btn'),
+
       // Projects
       projectsContainer: document.getElementById('projects-container'),
       filterButtons: document.querySelectorAll('.filter-btn'),
@@ -552,10 +650,331 @@
       btnDirectGmail: document.getElementById('btn-direct-gmail'),
       contactSubmitBtn: document.getElementById('contact-submit-btn'),
 
-      // Copyright
-      yearStamp: document.getElementById('year-stamp')
+      // Copyright & Theme / Progress
+      yearStamp: document.getElementById('year-stamp'),
+      scrollProgressBar: document.getElementById('scroll-progress-bar'),
+      themeButtons: document.querySelectorAll('.theme-btn')
     };
   }
+
+  // --------------------------------------------------------------------------
+  // 4B. Theme Switcher (Paper Light, Slate Dark, Mineral Warm)
+  // --------------------------------------------------------------------------
+  const THEME_STORAGE_KEY = 'vipul_portfolio_theme';
+  const THEME_META_COLORS = {
+    slate: '#0e0f12',
+    paper: '#f6f6f4',
+    mineral: '#eae5db'
+  };
+
+  const ThemeManager = {
+    validThemes: ['slate', 'paper', 'mineral'],
+
+    init() {
+      const current = this.getActiveTheme();
+      this.apply(current, false);
+
+      if (DOM.themeButtons && DOM.themeButtons.length) {
+        DOM.themeButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const nextTheme = btn.getAttribute('data-theme-value');
+            if (this.validThemes.includes(nextTheme)) {
+              this.apply(nextTheme, true);
+            }
+          });
+        });
+      }
+    },
+
+    getActiveTheme() {
+      const attr = document.documentElement.getAttribute('data-theme');
+      if (this.validThemes.includes(attr)) return attr;
+      try {
+        const stored = localStorage.getItem(THEME_STORAGE_KEY);
+        if (stored && this.validThemes.includes(stored)) return stored;
+      } catch (e) {}
+      return 'slate';
+    },
+
+    apply(theme, persist = true) {
+      if (!this.validThemes.includes(theme)) return;
+      document.documentElement.setAttribute('data-theme', theme);
+
+      if (persist) {
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, theme);
+        } catch (e) {}
+      }
+
+      if (DOM.themeButtons) {
+        DOM.themeButtons.forEach((btn) => {
+          const isMatch = btn.getAttribute('data-theme-value') === theme;
+          btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
+      }
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme && THEME_META_COLORS[theme]) {
+        metaTheme.setAttribute('content', THEME_META_COLORS[theme]);
+      }
+    }
+  };
+
+  // --------------------------------------------------------------------------
+  // 4C. Bidirectional Scroll Choreography, Progress & Smoothed Parallax
+  // --------------------------------------------------------------------------
+  const ScrollMotion = {
+    observer: null,
+    lastScrollY: 0,
+    scrollDirection: 'down',
+    rafId: null,
+    parallaxNodes: [],
+    parallaxValues: new WeakMap(),
+    currentProgress: 0,
+    sectionNodes: [],
+    reducedMotionQuery: null,
+    armedElements: new WeakSet(),
+    activeAnimations: new WeakMap(),
+
+    init() {
+      document.documentElement.classList.add('js-motion');
+      this.lastScrollY = window.scrollY || 0;
+      this.reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      this.sectionNodes = Array.from(document.querySelectorAll('section[id], header[id]'));
+
+      this.setupObserver();
+      this.refresh();
+      this.bindScrollLoop();
+      this.updateOnFrame(true);
+    },
+
+    setupObserver() {
+      if (!('IntersectionObserver' in window)) return;
+
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          const vh = window.innerHeight || document.documentElement.clientHeight;
+          const isReduced = this.reducedMotionQuery && this.reducedMotionQuery.matches;
+
+          entries.forEach((entry) => {
+            const el = entry.target;
+            const rect = entry.boundingClientRect;
+
+            if (entry.isIntersecting) {
+              if (this.armedElements.has(el)) {
+                this.armedElements.delete(el);
+                const fromTop = rect.top < vh * 0.45 && this.scrollDirection === 'up';
+                this.playDirectionalArrival(el, fromTop ? 'top' : 'bottom', isReduced);
+              }
+            } else if (rect.bottom <= -12 || rect.top >= vh + 12) {
+              this.armedElements.add(el);
+            }
+          });
+        },
+        {
+          threshold: [0.02, 0.12],
+          rootMargin: '0px 0px -3% 0px'
+        }
+      );
+    },
+
+    playDirectionalArrival(el, edge, isReduced) {
+      const prevAnim = this.activeAnimations.get(el);
+      if (prevAnim) {
+        prevAnim.cancel();
+      }
+
+      if (typeof el.animate !== 'function') return;
+
+      const delayStr = el.style.getPropertyValue('--reveal-delay') || '0ms';
+      const rawDelay = parseInt(delayStr, 10) || 0;
+      const delayMs = window.innerWidth <= 768 ? 0 : Math.min(130, rawDelay);
+
+      if (isReduced) {
+        const anim = el.animate(
+          [{ opacity: 0.72 }, { opacity: 1 }],
+          {
+            duration: 180,
+            easing: 'ease-out',
+            fill: 'none'
+          }
+        );
+        this.activeAnimations.set(el, anim);
+        return;
+      }
+
+      const kind = el.getAttribute('data-reveal');
+      const offsetY = edge === 'top' ? -18 : 18;
+      let keyframes;
+
+      if (kind === 'clip') {
+        const startClip = edge === 'top'
+          ? 'inset(0 0 7% 0 round 14px)'
+          : 'inset(7% 0 0 0 round 14px)';
+        keyframes = [
+          { opacity: 0.56, transform: `translate3d(0, ${offsetY * 0.65}px, 0)`, clipPath: startClip },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)', clipPath: 'inset(0 0 0 0 round 14px)' }
+        ];
+
+        const img = el.querySelector('.profile-photo');
+        if (img && typeof img.animate === 'function') {
+          img.animate(
+            [
+              { transform: 'scale(1.06)' },
+              { transform: 'scale(1.02)' }
+            ],
+            {
+              duration: 660,
+              easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+              fill: 'none'
+            }
+          );
+        }
+      } else {
+        keyframes = [
+          { opacity: 0.52, transform: `translate3d(0, ${offsetY}px, 0) scale(0.992)` },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
+        ];
+      }
+
+      const anim = el.animate(keyframes, {
+        duration: 540,
+        delay: delayMs,
+        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        fill: 'backwards'
+      });
+
+      this.activeAnimations.set(el, anim);
+    },
+
+    refresh() {
+      const revealNodes = document.querySelectorAll('[data-reveal]');
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+
+      revealNodes.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom <= -12 || rect.top >= vh + 12) {
+          this.armedElements.add(el);
+        } else {
+          this.armedElements.delete(el);
+        }
+
+        if (this.observer) {
+          this.observer.unobserve(el);
+          this.observer.observe(el);
+        }
+      });
+
+      this.parallaxNodes = Array.from(document.querySelectorAll('[data-parallax]'));
+      const ledger = document.querySelector('.hero-ledger');
+      if (ledger) {
+        setTimeout(() => ledger.classList.add('is-settled'), 750);
+      }
+    },
+
+    bindScrollLoop() {
+      const scheduleTick = () => {
+        const y = window.scrollY || 0;
+        if (Math.abs(y - this.lastScrollY) > 1) {
+          this.scrollDirection = y >= this.lastScrollY ? 'down' : 'up';
+          this.lastScrollY = y;
+        }
+        if (!this.rafId) {
+          this.rafId = requestAnimationFrame(() => this.tick());
+        }
+      };
+
+      window.addEventListener('scroll', scheduleTick, { passive: true });
+      window.addEventListener('resize', scheduleTick, { passive: true });
+    },
+
+    tick() {
+      this.rafId = null;
+      const needsMore = this.updateOnFrame(false);
+      if (needsMore) {
+        this.rafId = requestAnimationFrame(() => this.tick());
+      }
+    },
+
+    updateOnFrame(immediate) {
+      const scrollY = window.scrollY || 0;
+      const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const targetProgress = Math.min(1, Math.max(0, scrollY / docHeight));
+      let hasActiveDelta = false;
+
+      if (immediate) {
+        this.currentProgress = targetProgress;
+      } else {
+        const diff = targetProgress - this.currentProgress;
+        if (Math.abs(diff) > 0.0004) {
+          this.currentProgress += diff * 0.22;
+          hasActiveDelta = true;
+        } else {
+          this.currentProgress = targetProgress;
+        }
+      }
+
+      if (DOM.scrollProgressBar) {
+        DOM.scrollProgressBar.style.setProperty('--scroll-progress', this.currentProgress.toFixed(4));
+      }
+
+      if (DOM.navbar) {
+        DOM.navbar.classList.toggle('is-scrolled', scrollY > 14);
+      }
+
+      this.updateActiveNav(scrollY);
+
+      if (this.reducedMotionQuery && this.reducedMotionQuery.matches) {
+        return hasActiveDelta;
+      }
+
+      const vh = window.innerHeight || 1;
+      this.parallaxNodes.forEach((el) => {
+        const strength = parseFloat(el.getAttribute('data-parallax')) || 0;
+        if (!strength) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < -120 || rect.top > vh + 120) return;
+
+        const centerOffset = (rect.top + rect.height / 2 - vh / 2) / vh;
+        const targetY = Math.max(-14, Math.min(14, centerOffset * strength * -1));
+        const prevY = this.parallaxValues.has(el) ? this.parallaxValues.get(el) : targetY;
+        const nextY = immediate ? targetY : prevY + (targetY - prevY) * 0.16;
+
+        if (!immediate && Math.abs(targetY - nextY) > 0.04) {
+          hasActiveDelta = true;
+        }
+
+        const settledY = Math.abs(targetY - nextY) <= 0.04 ? targetY : nextY;
+        this.parallaxValues.set(el, settledY);
+        el.style.setProperty('--parallax-y', `${settledY.toFixed(2)}px`);
+
+        if (el.classList.contains('profile-column')) {
+          el.style.setProperty('--parallax-img-y', `${(settledY * 0.55).toFixed(2)}px`);
+        }
+      });
+
+      return hasActiveDelta;
+    },
+
+    updateActiveNav(scrollY) {
+      if (!this.sectionNodes.length || !DOM.navLinks) return;
+      const anchorY = scrollY + 140;
+      let currentId = '';
+
+      for (let i = 0; i < this.sectionNodes.length; i++) {
+        const sec = this.sectionNodes[i];
+        if (sec.offsetTop <= anchorY) {
+          currentId = sec.id;
+        }
+      }
+
+      DOM.navLinks.forEach((link) => {
+        const href = link.getAttribute('href') || '';
+        const isActive = currentId && href === `#${currentId}`;
+        link.classList.toggle('active', isActive);
+      });
+    }
+  };
 
   // --------------------------------------------------------------------------
   // 5. Dynamic UI Rendering (Defensive, XSS-Safe)
@@ -567,6 +986,7 @@
     renderAll() {
       this.renderAbout();
       this.renderSkills();
+      this.renderCertifications();
       this.renderContact();
       this.renderProjects();
     },
@@ -623,46 +1043,38 @@
         categories.forEach((catName, index) => {
           const items = skillsData[catName] || [];
 
-          const card = document.createElement('div');
-          card.className = 'skill-card';
-          card.setAttribute('data-aos', 'fade-up');
-          card.setAttribute('data-aos-delay', (index * 120).toString());
+          const band = document.createElement('div');
+          band.className = 'skill-band';
+          band.setAttribute('data-reveal', 'up');
+          band.style.setProperty('--reveal-delay', `${(index % 3) * 65}ms`);
 
-          // Card Header
-          const top = document.createElement('div');
-          top.className = 'skill-card-top';
+          // Category Anchor Column
+          const head = document.createElement('div');
+          head.className = 'skill-band-head';
 
-          const bubble = document.createElement('div');
-          bubble.className = 'skill-icon-bubble';
           const iconClass = categoryIcons[catName] || 'fa-solid fa-cubes';
-          bubble.innerHTML = `<i class="${iconClass}"></i>`;
-
-          const meta = document.createElement('div');
-          const catPill = document.createElement('div');
-          catPill.className = 'skill-card-category';
-          catPill.textContent = catName.toUpperCase();
-
           const title = document.createElement('h3');
-          title.className = 'skill-card-title';
-          title.textContent = catName;
+          title.className = 'skill-band-title';
+          title.innerHTML = `<i class="${iconClass}" aria-hidden="true"></i> <span>${Security.escapeHTML(catName)}</span>`;
 
-          meta.appendChild(catPill);
-          meta.appendChild(title);
-          top.appendChild(bubble);
-          top.appendChild(meta);
-          card.appendChild(top);
+          const countNote = document.createElement('span');
+          countNote.className = 'skill-band-count';
+          countNote.textContent = `${items.length} ${items.length === 1 ? 'capability' : 'capabilities'}`;
 
-          // Items Container
+          head.appendChild(title);
+          head.appendChild(countNote);
+          band.appendChild(head);
+
+          // Items Grid
           const itemsWrap = document.createElement('div');
           itemsWrap.className = 'skill-items-container';
 
           if (items.length === 0) {
             const emptyNotice = document.createElement('div');
-            emptyNotice.style.padding = '1.5rem';
-            emptyNotice.style.textAlign = 'center';
-            emptyNotice.style.fontSize = '0.85rem';
+            emptyNotice.style.padding = '1rem 0';
+            emptyNotice.style.fontSize = '0.9rem';
             emptyNotice.style.color = 'var(--text-muted)';
-            emptyNotice.textContent = '[ No items registered in this category ]';
+            emptyNotice.textContent = 'No items registered in this category.';
             itemsWrap.appendChild(emptyNotice);
           } else {
             items.forEach(item => {
@@ -672,7 +1084,7 @@
               const header = document.createElement('div');
               header.className = 'skill-sub-header';
 
-              const name = document.createElement('span');
+              const name = document.createElement('h4');
               name.className = 'skill-name';
               name.textContent = item.name;
 
@@ -693,12 +1105,12 @@
             });
           }
 
-          card.appendChild(itemsWrap);
-          DOM.skillsContainer.appendChild(card);
+          band.appendChild(itemsWrap);
+          DOM.skillsContainer.appendChild(band);
         });
 
-        if (typeof AOS !== 'undefined') {
-          AOS.refresh();
+        if (ScrollMotion.observer) {
+          ScrollMotion.refresh();
         }
       } catch (err) {
         console.error('[UI Render Error] Skills rendering failed:', err);
@@ -810,43 +1222,49 @@
         }
 
         visible.forEach((proj, index) => {
+          const isFeatured = index === 0 && visible.length >= 3 && visible.length % 2 === 1;
           const card = document.createElement('article');
-          card.className = 'project-card';
-          card.setAttribute('data-aos', 'fade-up');
-          card.setAttribute('data-aos-delay', ((index % 3) * 100).toString());
+          card.className = isFeatured ? 'project-card project-card-featured' : 'project-card';
+          card.setAttribute('data-reveal', 'card');
+          card.style.setProperty('--reveal-delay', `${(index % 2) * 75}ms`);
 
-          // Header: Category Pill + Status Pill + Admin Button Group
+          const mainCol = document.createElement('div');
+          mainCol.className = 'project-card-main';
+
+          // Header: Un-pilled Category + Status Text + Admin Button Group
           const header = document.createElement('div');
           header.className = 'project-card-header';
 
-          const badgeGroup = document.createElement('div');
-          badgeGroup.className = 'project-badge-group';
+          const metaGroup = document.createElement('div');
+          metaGroup.className = 'project-meta-group';
 
-          // Category Pill
           const cat = document.createElement('span');
-          cat.className = 'project-category-pill';
+          cat.className = 'project-category-text';
           cat.textContent = proj.category || 'General';
-          badgeGroup.appendChild(cat);
+          metaGroup.appendChild(cat);
 
-          // Status Pill (Upcoming vs Live)
-          const statusPill = document.createElement('span');
+          const sep = document.createElement('span');
+          sep.className = 'project-meta-sep';
+          sep.setAttribute('aria-hidden', 'true');
+          sep.textContent = '·';
+          metaGroup.appendChild(sep);
+
+          const statusEl = document.createElement('span');
           if (proj.status === 'upcoming') {
-            statusPill.className = 'status-badge-upcoming';
-            statusPill.innerHTML = '<span class="pulse-status upcoming"></span> Upcoming';
+            statusEl.className = 'project-status-text is-upcoming';
+            statusEl.innerHTML = '<span class="status-dot status-dot-upcoming" aria-hidden="true"></span> Upcoming';
           } else {
-            statusPill.className = 'status-badge-live';
-            statusPill.innerHTML = '<span class="pulse-status"></span> Active';
+            statusEl.className = 'project-status-text is-live';
+            statusEl.innerHTML = '<span class="status-dot status-dot-active" aria-hidden="true"></span> Active';
           }
-          badgeGroup.appendChild(statusPill);
+          metaGroup.appendChild(statusEl);
 
-          header.appendChild(badgeGroup);
+          header.appendChild(metaGroup);
 
-          // Admin Controls (Edit + Delete)
           if (State.isAdmin) {
             const adminGroup = document.createElement('div');
             adminGroup.className = 'project-admin-btn-group';
 
-            // Edit Button
             const editBtn = document.createElement('button');
             editBtn.className = 'project-edit-btn';
             editBtn.setAttribute('title', 'Edit Project Details');
@@ -857,7 +1275,6 @@
             });
             adminGroup.appendChild(editBtn);
 
-            // Delete Button
             const delBtn = document.createElement('button');
             delBtn.className = 'project-delete-btn';
             delBtn.setAttribute('title', 'Delete Project');
@@ -874,21 +1291,24 @@
             header.appendChild(adminGroup);
           }
 
-          card.appendChild(header);
+          mainCol.appendChild(header);
 
           // Title
           const title = document.createElement('h3');
           title.className = 'project-title';
           title.textContent = proj.title;
-          card.appendChild(title);
+          mainCol.appendChild(title);
 
           // Description
           const desc = document.createElement('p');
           desc.className = 'project-description';
           desc.textContent = proj.description;
-          card.appendChild(desc);
+          mainCol.appendChild(desc);
 
-          // Tech Stack Badges
+          const asideCol = document.createElement('div');
+          asideCol.className = 'project-card-aside';
+
+          // Tech Stack Tags
           const techWrap = document.createElement('div');
           techWrap.className = 'project-tech-tags';
           if (Array.isArray(proj.techStack)) {
@@ -899,15 +1319,14 @@
               techWrap.appendChild(tag);
             });
           }
-          card.appendChild(techWrap);
+          asideCol.appendChild(techWrap);
 
-          // Footer Actions: Safe Links without 404s
+          // Footer Actions
           const footer = document.createElement('div');
           footer.className = 'project-card-footer';
 
           const safeUrl = Security.sanitizeURL(proj.url);
 
-          // If external live URL is provided, show direct launch button
           if (safeUrl && safeUrl.startsWith('http')) {
             const extLink = document.createElement('a');
             extLink.className = 'project-card-link';
@@ -918,26 +1337,153 @@
             footer.appendChild(extLink);
           }
 
-          // Always provide rich Architecture & Specs Modal trigger (Zero 404s!)
           const detailBtn = document.createElement('button');
           detailBtn.className = 'project-detail-btn';
-          detailBtn.innerHTML = '<i class="fa-solid fa-circle-info"></i> <span>View Specs</span>';
+          detailBtn.innerHTML = '<i class="fa-solid fa-layer-group"></i> <span>Architecture Specs</span>';
           detailBtn.addEventListener('click', () => {
             UI.openProjectDetailsModal(proj);
           });
           footer.appendChild(detailBtn);
 
-          card.appendChild(footer);
+          asideCol.appendChild(footer);
+
+          card.appendChild(mainCol);
+          card.appendChild(asideCol);
           DOM.projectsContainer.appendChild(card);
         });
 
-        // Refresh AOS animations
-        if (typeof AOS !== 'undefined') {
-          AOS.refresh();
+        if (ScrollMotion.observer) {
+          ScrollMotion.refresh();
         }
 
       } catch (err) {
         console.error('[UI Render Error] Project rendering failed:', err);
+      }
+    },
+
+    /**
+     * Renders Verified Certifications grid dynamically (XSS-safe + Admin CRUD)
+     */
+    renderCertifications() {
+      try {
+        if (!DOM.certificationsContainer) return;
+        DOM.certificationsContainer.innerHTML = '';
+
+        const certs = Array.isArray(State.siteData.certifications)
+          ? State.siteData.certifications
+          : DEFAULT_SITE_DATA.certifications;
+
+        if (certs.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.gridColumn = '1 / -1';
+          empty.style.textAlign = 'center';
+          empty.style.padding = '2.5rem 1rem';
+          empty.style.fontFamily = 'var(--font-code)';
+          empty.style.color = 'var(--text-muted)';
+          empty.textContent = '[ NO CERTIFICATIONS ADDED YET ]';
+          DOM.certificationsContainer.appendChild(empty);
+          return;
+        }
+
+        certs.forEach((cert, index) => {
+          const card = document.createElement('article');
+          card.className = 'cert-card';
+          card.setAttribute('data-reveal', 'card');
+          card.style.setProperty('--reveal-delay', `${(index % 3) * 75}ms`);
+
+          const top = document.createElement('div');
+          top.className = 'cert-card-top';
+
+          const issuerHeader = document.createElement('div');
+          issuerHeader.className = 'cert-issuer';
+          const iconClass = Security.getCertIcon(cert.icon);
+          issuerHeader.innerHTML = `<i class="${iconClass}" aria-hidden="true"></i>`;
+          const orgSpan = document.createElement('span');
+          orgSpan.textContent = cert.org || 'Accredited Organization';
+          issuerHeader.appendChild(orgSpan);
+          top.appendChild(issuerHeader);
+
+          if (State.isAdmin) {
+            const adminGroup = document.createElement('div');
+            adminGroup.className = 'cert-admin-btn-group';
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'project-edit-btn';
+            editBtn.title = `Edit ${cert.title}`;
+            editBtn.setAttribute('aria-label', `Edit ${cert.title}`);
+            editBtn.innerHTML = '<i class="fa-solid fa-pen-to-square"></i>';
+            editBtn.addEventListener('click', () => {
+              UI.openCertsModal(cert);
+            });
+            adminGroup.appendChild(editBtn);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'project-delete-btn';
+            delBtn.title = `Remove ${cert.title}`;
+            delBtn.setAttribute('aria-label', `Delete ${cert.title}`);
+            delBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+            delBtn.addEventListener('click', () => {
+              if (confirm(`Remove certification "${cert.title}"?`)) {
+                State.deleteCertification(cert.id);
+                UI.renderCertifications();
+                if (DOM.certsModal && DOM.certsModal.classList.contains('active')) {
+                  UI.renderCertsModalList();
+                }
+              }
+            });
+            adminGroup.appendChild(delBtn);
+
+            top.appendChild(adminGroup);
+          }
+
+          card.appendChild(top);
+
+          const title = document.createElement('h3');
+          title.className = 'cert-title';
+          title.textContent = cert.title;
+          card.appendChild(title);
+
+          const body = document.createElement('p');
+          body.className = 'cert-body';
+          body.textContent = cert.description;
+          card.appendChild(body);
+
+          const safeUrl = Security.sanitizeURL(cert.url);
+          if (safeUrl && safeUrl.startsWith('http')) {
+            const link = document.createElement('a');
+            link.className = 'cert-verify-link';
+            link.href = safeUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.innerHTML = '<span>View Credential</span> <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>';
+            card.appendChild(link);
+          }
+
+          const footer = document.createElement('div');
+          footer.className = 'cert-footer';
+
+          const issuerFooter = document.createElement('span');
+          issuerFooter.textContent = `Issuer: ${cert.issuer || cert.org || 'Verified'}`;
+
+          const badge = document.createElement('span');
+          badge.className = 'cert-status-badge';
+          const statusLabel = cert.status || 'Verified';
+          badge.innerHTML = `<i class="fa-solid fa-circle-check" aria-hidden="true"></i> ${Security.escapeHTML(statusLabel)}`;
+
+          footer.appendChild(issuerFooter);
+          footer.appendChild(badge);
+          card.appendChild(footer);
+
+          DOM.certificationsContainer.appendChild(card);
+        });
+
+        if (ScrollMotion.observer) {
+          ScrollMotion.refresh();
+        }
+      } catch (err) {
+        console.error('[UI Render Error] Certifications rendering failed:', err);
       }
     },
 
@@ -951,6 +1497,7 @@
         } else {
           document.body.classList.remove('admin-unlocked');
         }
+        this.renderCertifications();
         this.renderProjects();
       } catch (e) {
         console.error('Admin view update error:', e);
@@ -1070,7 +1617,7 @@
 
         const iconWrap = document.createElement('div');
         iconWrap.style.fontSize = '1.35rem';
-        iconWrap.style.color = 'var(--blue-primary)';
+        iconWrap.style.color = 'var(--accent-ink)';
         iconWrap.style.width = '32px';
         iconWrap.style.textAlign = 'center';
         iconWrap.innerHTML = `<i class="${Security.getPlatformIcon(soc.platform)}"></i>`;
@@ -1087,7 +1634,7 @@
         link.href = Security.sanitizeURL(soc.url);
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.style.color = 'var(--blue-primary)';
+        link.style.color = 'var(--accent-ink)';
         link.style.textDecoration = 'underline';
         link.textContent = soc.url;
 
@@ -1118,7 +1665,7 @@
       if (!DOM.projectModal) return;
       DOM.projectForm.reset();
       DOM.projEditId.value = '';
-      DOM.projectModalTitle.innerHTML = '<i class="fa-solid fa-folder-plus" style="color: var(--blue-primary);"></i> <span>Add New Portfolio Project</span>';
+      DOM.projectModalTitle.innerHTML = '<i class="fa-solid fa-folder-plus" style="color: var(--accent-ink);"></i> <span>Add New Portfolio Project</span>';
       openModal(DOM.projectModal);
     },
 
@@ -1126,7 +1673,7 @@
       if (!DOM.projectModal) return;
       DOM.projectForm.reset();
       DOM.projEditId.value = proj.id;
-      DOM.projectModalTitle.innerHTML = '<i class="fa-solid fa-pen-to-square" style="color: var(--blue-primary);"></i> <span>Edit Portfolio Project</span>';
+      DOM.projectModalTitle.innerHTML = '<i class="fa-solid fa-pen-to-square" style="color: var(--accent-ink);"></i> <span>Edit Portfolio Project</span>';
       DOM.projTitle.value = proj.title || '';
       DOM.projCategory.value = proj.category || 'Cybersecurity';
       DOM.projStatus.value = proj.status || 'completed';
@@ -1134,6 +1681,125 @@
       DOM.projTech.value = Array.isArray(proj.techStack) ? proj.techStack.join(', ') : '';
       DOM.projUrl.value = proj.url || '';
       openModal(DOM.projectModal);
+    },
+
+    openCertsModal(certToEdit = null) {
+      if (!DOM.certsModal) return;
+      this.renderCertsModalList();
+      if (certToEdit) {
+        this.loadCertIntoForm(certToEdit);
+      } else {
+        this.resetCertForm();
+      }
+      openModal(DOM.certsModal);
+      if (certToEdit && DOM.certTitle) {
+        DOM.certTitle.focus();
+      }
+    },
+
+    resetCertForm() {
+      if (!DOM.certForm) return;
+      DOM.certForm.reset();
+      if (DOM.certEditId) DOM.certEditId.value = '';
+      if (DOM.certIcon) DOM.certIcon.value = 'shield';
+      if (DOM.certStatus) DOM.certStatus.value = 'Verified';
+      if (DOM.certFormHeading) {
+        DOM.certFormHeading.innerHTML = '<i class="fa-solid fa-plus-circle"></i> <span>Add New Certificate</span>';
+      }
+      if (DOM.certSubmitBtn) {
+        DOM.certSubmitBtn.innerHTML = '<i class="fa-solid fa-plus"></i> <span>Add Certificate</span>';
+      }
+      if (DOM.certResetFormBtn) {
+        DOM.certResetFormBtn.style.display = 'none';
+      }
+    },
+
+    loadCertIntoForm(cert) {
+      if (!cert) return;
+      if (DOM.certEditId) DOM.certEditId.value = cert.id || '';
+      if (DOM.certTitle) DOM.certTitle.value = cert.title || '';
+      if (DOM.certOrg) DOM.certOrg.value = cert.org || '';
+      if (DOM.certIssuer) DOM.certIssuer.value = cert.issuer || '';
+      if (DOM.certIcon) DOM.certIcon.value = cert.icon || 'shield';
+      if (DOM.certStatus) DOM.certStatus.value = cert.status || 'Verified';
+      if (DOM.certDesc) DOM.certDesc.value = cert.description || '';
+      if (DOM.certUrl) DOM.certUrl.value = cert.url || '';
+
+      if (DOM.certFormHeading) {
+        DOM.certFormHeading.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> <span>Editing: ${Security.escapeHTML(cert.title || 'Certificate')}</span>`;
+      }
+      if (DOM.certSubmitBtn) {
+        DOM.certSubmitBtn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Update Certificate</span>';
+      }
+      if (DOM.certResetFormBtn) {
+        DOM.certResetFormBtn.style.display = 'inline-flex';
+      }
+    },
+
+    renderCertsModalList() {
+      if (!DOM.certsItemsList) return;
+      DOM.certsItemsList.innerHTML = '';
+
+      const certs = Array.isArray(State.siteData.certifications) ? State.siteData.certifications : [];
+      if (certs.length === 0) {
+        DOM.certsItemsList.innerHTML = '<div style="color: var(--text-muted); font-size: 0.85rem; padding: 0.75rem;">No certificates saved yet. Add one below!</div>';
+        return;
+      }
+
+      certs.forEach((cert) => {
+        const row = document.createElement('div');
+        row.className = 'editable-item-row';
+
+        const info = document.createElement('div');
+        info.className = 'editable-item-info';
+
+        const title = document.createElement('div');
+        title.className = 'editable-item-title';
+        title.innerHTML = `<i class="${Security.getCertIcon(cert.icon)}" style="color: var(--accent-ink); margin-right: 0.4rem;"></i> ${Security.escapeHTML(cert.title)} <span class="badge-tag" style="margin-left: 0.4rem;">${Security.escapeHTML(cert.status || 'Verified')}</span>`;
+
+        const sub = document.createElement('div');
+        sub.className = 'editable-item-sub';
+        sub.textContent = `${cert.org || ''} • Issuer: ${cert.issuer || ''}`;
+
+        info.appendChild(title);
+        info.appendChild(sub);
+
+        const actions = document.createElement('div');
+        actions.className = 'editable-item-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'project-edit-btn';
+        editBtn.title = `Edit ${cert.title}`;
+        editBtn.innerHTML = '<i class="fa-solid fa-pen-to-square"></i>';
+        editBtn.addEventListener('click', () => {
+          UI.loadCertIntoForm(cert);
+          if (DOM.certTitle) DOM.certTitle.focus();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'project-delete-btn';
+        delBtn.title = `Remove ${cert.title}`;
+        delBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+        delBtn.addEventListener('click', () => {
+          if (confirm(`Remove certificate "${cert.title}"?`)) {
+            State.deleteCertification(cert.id);
+            if (DOM.certEditId && DOM.certEditId.value === cert.id) {
+              UI.resetCertForm();
+            }
+            UI.renderCertsModalList();
+            UI.renderCertifications();
+          }
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
+        row.appendChild(info);
+        row.appendChild(actions);
+        DOM.certsItemsList.appendChild(row);
+      });
     },
 
     openProjectDetailsModal(proj) {
@@ -1168,7 +1834,7 @@
       if (safeUrl && safeUrl.startsWith('http')) {
         DOM.detailLinkAction.innerHTML = `
           <div>
-            <div style="font-weight: 700; color: var(--text-primary); font-size: 0.92rem;">Verified External Destination</div>
+            <div style="font-weight: 700; color: var(--text-ink); font-size: 0.92rem;">Verified External Destination</div>
             <div style="font-size: 0.8rem; color: var(--text-muted); word-break: break-all;">${safeUrl}</div>
           </div>
           <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
@@ -1178,14 +1844,14 @@
       } else {
         DOM.detailLinkAction.innerHTML = `
           <div>
-            <div style="font-weight: 700; color: var(--text-primary); font-size: 0.92rem;">
+            <div style="font-weight: 700; color: var(--text-ink); font-size: 0.92rem;">
               ${proj.status === 'upcoming' ? 'Status: Under Active Development' : 'Status: Architecture Registered'}
             </div>
             <div style="font-size: 0.82rem; color: var(--text-muted);">
               Public repository or live preview link will be assigned via the admin dashboard upon release.
             </div>
           </div>
-          <span class="badge-tag" style="background: #ffffff; color: var(--blue-primary); border-color: var(--blue-primary); font-weight: 600;">
+          <span class="badge-tag" style="background: var(--bg-surface); color: var(--accent-ink); border-color: var(--accent-border); font-weight: 600;">
             <i class="fa-solid fa-shield-check"></i> Internal Specs
           </span>
         `;
@@ -1228,24 +1894,17 @@
     // 1. Mobile Menu Toggle
     if (DOM.mobileToggle && DOM.mobileDrawer) {
       DOM.mobileToggle.addEventListener('click', () => {
-        DOM.mobileDrawer.classList.toggle('open');
+        const isOpen = DOM.mobileDrawer.classList.toggle('open');
+        DOM.mobileToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       });
 
       document.querySelectorAll('.mobile-nav-list .nav-link').forEach(link => {
         link.addEventListener('click', () => {
           DOM.mobileDrawer.classList.remove('open');
+          DOM.mobileToggle.setAttribute('aria-expanded', 'false');
         });
       });
     }
-
-    // 2. Navbar Scroll Styling
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 30) {
-        DOM.navbar.classList.add('scrolled');
-      } else {
-        DOM.navbar.classList.remove('scrolled');
-      }
-    });
 
     // 3. Secret Trigger: Ctrl + Shift + A (and Cmd + Shift + A on macOS)
     window.addEventListener('keydown', (e) => {
@@ -1289,6 +1948,9 @@
     if (DOM.dockBtnSkills) {
       DOM.dockBtnSkills.addEventListener('click', () => UI.openSkillsModal());
     }
+    if (DOM.dockBtnCerts) {
+      DOM.dockBtnCerts.addEventListener('click', () => UI.openCertsModal());
+    }
     if (DOM.dockBtnContact) {
       DOM.dockBtnContact.addEventListener('click', () => UI.openContactModal());
     }
@@ -1297,7 +1959,7 @@
     }
     if (DOM.dockBtnResetAll) {
       DOM.dockBtnResetAll.addEventListener('click', () => {
-        if (confirm('Restore all website content (About, Skills, Contact, Projects) to initial verified defaults?')) {
+        if (confirm('Restore all website content (About, Skills, Certifications, Contact, Projects) to initial verified defaults?')) {
           State.resetToDefaults();
           UI.renderAll();
           alert('✓ Website reset to initial factory defaults.');
@@ -1320,6 +1982,9 @@
     }
     if (DOM.btnSectionEditSkills) {
       DOM.btnSectionEditSkills.addEventListener('click', () => UI.openSkillsModal());
+    }
+    if (DOM.btnSectionEditCerts) {
+      DOM.btnSectionEditCerts.addEventListener('click', () => UI.openCertsModal());
     }
     if (DOM.btnSectionEditContact) {
       DOM.btnSectionEditContact.addEventListener('click', () => UI.openContactModal());
@@ -1586,6 +2251,62 @@
     if (DOM.projectModalCancel) {
       DOM.projectModalCancel.addEventListener('click', () => closeModal(DOM.projectModal));
     }
+
+    // 11B. Certifications Form (Add / Edit)
+    if (DOM.certForm) {
+      DOM.certForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        try {
+          const editId = DOM.certEditId ? DOM.certEditId.value.trim() : '';
+          const title = DOM.certTitle.value.trim();
+          const org = DOM.certOrg.value.trim();
+          const issuer = DOM.certIssuer.value.trim();
+          const icon = DOM.certIcon ? DOM.certIcon.value : 'shield';
+          const status = DOM.certStatus ? DOM.certStatus.value : 'Verified';
+          const description = DOM.certDesc.value.trim();
+          const url = DOM.certUrl ? DOM.certUrl.value.trim() : '';
+
+          if (!title || !org || !issuer || !description) {
+            alert('Please fill in Certificate Title, Organization, Issuer, and Summary.');
+            return;
+          }
+
+          const certData = {
+            title,
+            org,
+            issuer,
+            icon,
+            status,
+            description,
+            url: Security.sanitizeURL(url)
+          };
+
+          if (editId) {
+            State.updateCertification(editId, certData);
+          } else {
+            certData.id = 'cert_' + Date.now().toString(36);
+            State.addCertification(certData);
+          }
+
+          UI.renderCertifications();
+          UI.renderCertsModalList();
+          UI.resetCertForm();
+        } catch (err) {
+          console.error('Certificate save error:', err);
+        }
+      });
+    }
+
+    if (DOM.certResetFormBtn) {
+      DOM.certResetFormBtn.addEventListener('click', () => UI.resetCertForm());
+    }
+    if (DOM.certsModalClose) {
+      DOM.certsModalClose.addEventListener('click', () => closeModal(DOM.certsModal));
+    }
+    if (DOM.certsModalDone) {
+      DOM.certsModalDone.addEventListener('click', () => closeModal(DOM.certsModal));
+    }
+
     if (DOM.detailModalClose) {
       DOM.detailModalClose.addEventListener('click', () => closeModal(DOM.detailModal));
     }
@@ -1598,6 +2319,7 @@
       if (e.target === DOM.adminModal) closeModal(DOM.adminModal);
       if (e.target === DOM.aboutModal) closeModal(DOM.aboutModal);
       if (e.target === DOM.skillsModal) closeModal(DOM.skillsModal);
+      if (e.target === DOM.certsModal) closeModal(DOM.certsModal);
       if (e.target === DOM.contactModal) closeModal(DOM.contactModal);
       if (e.target === DOM.projectModal) closeModal(DOM.projectModal);
       if (e.target === DOM.detailModal) closeModal(DOM.detailModal);
@@ -1609,6 +2331,7 @@
         closeModal(DOM.adminModal);
         closeModal(DOM.aboutModal);
         closeModal(DOM.skillsModal);
+        closeModal(DOM.certsModal);
         closeModal(DOM.contactModal);
         closeModal(DOM.projectModal);
         closeModal(DOM.detailModal);
@@ -1818,29 +2541,19 @@
   }
 
   // --------------------------------------------------------------------------
-  // 8. Bootstrap Application & AOS with Repeatable Scroll Animations
+  // 8. Bootstrap Application
   // --------------------------------------------------------------------------
   document.addEventListener('DOMContentLoaded', () => {
     try {
       cacheDOM();
+      ThemeManager.init();
       State.init();
       UI.renderAll();
       UI.updateAdminView();
       setupEvents();
+      ScrollMotion.init();
 
-      // Initialize AOS with repeat animations on scroll up & down
-      if (typeof AOS !== 'undefined') {
-        AOS.init({
-          duration: 700,
-          easing: 'ease-out-cubic',
-          once: false,      // TRIGGER ANIMATION ON EVERY SCROLL!
-          mirror: true,     // Animate out when scrolling past and in when scrolling back up!
-          offset: 60,
-          anchorPlacement: 'top-bottom'
-        });
-      }
-
-      console.log('[VIPUL.PORTFOLIO] Full CMS initialized. Blue & White theme active. Repeatable animations active.');
+      console.log('[VIPUL.PORTFOLIO] Multi-theme CMS & bidirectional ScrollMotion initialized.');
     } catch (err) {
       console.error('[Initialization Error]', err);
     }
